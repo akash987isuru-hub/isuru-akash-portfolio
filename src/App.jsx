@@ -1,92 +1,42 @@
-import { useCallback, useEffect, useState } from "react";
-
-import Navbar from "./components/Navbar";
-import Intro from "./components/Intro";
-import Footer from "./components/Footer";
-import CommandPalette from "./components/CommandPalette";
-import ScrollProgress from "./components/ScrollProgress";
-import CursorGlow from "./components/CursorGlow";
-
-import Hero from "./sections/Hero";
-import About from "./sections/About";
-import Skills from "./sections/Skills";
-import Services from "./sections/Services";
-import Projects from "./sections/Projects";
-import Education from "./sections/Education";
-import Contact from "./sections/Contact";
-
-import useTilt3D from "./hooks/useTilt3D";
-
-import "./App.css";
-import "./theme.css";
-import "./v2.css";
-
-function App() {
-  const [commandOpen, setCommandOpen] = useState(false);
-
-  useTilt3D();
-
-  const closeCommand = useCallback(() => setCommandOpen(false), []);
-
-  useEffect(() => {
-    const revealElements = document.querySelectorAll(".reveal");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("show");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 },
-    );
-
-    revealElements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const handleShortcut = (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setCommandOpen((open) => !open);
-      }
-    };
-    document.addEventListener("keydown", handleShortcut);
-    return () => document.removeEventListener("keydown", handleShortcut);
-  }, []);
-
-  return (
-    <div className="app-shell">
-      <Intro />
-      <ScrollProgress />
-      <CursorGlow />
-      <CommandPalette open={commandOpen} onClose={closeCommand} />
-
-      <div className="app-bg" aria-hidden="true">
-        <span className="bg-orb orb-one" />
-        <span className="bg-orb orb-two" />
-        <span className="bg-orb orb-three" />
-        <span className="grid-overlay" />
-        <span className="noise-overlay" />
-      </div>
-
-      <Navbar onOpenCommand={() => setCommandOpen(true)} />
-
-      <main className="app-content">
-        <Hero onOpenCommand={() => setCommandOpen(true)} />
-        <About />
-        <Skills />
-        <Services />
-        <Projects />
-        <Education />
-        <Contact />
-      </main>
-
-      <Footer />
-    </div>
-  );
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FaArrowRight, FaArrowUpRightFromSquare, FaDownload, FaGithub, FaLinkedinIn, FaBars, FaXmark, FaGraduationCap, FaLayerGroup, FaCode, FaEnvelope, FaBriefcase, FaLocationDot, FaMagnifyingGlass } from 'react-icons/fa6';
+import Intro from './components/Intro';
+import CommandPalette from './components/CommandPalette';
+import ScrollProgress from './components/ScrollProgress';
+import Skills from './sections/Skills';
+import Contact from './sections/Contact';
+import projects from './data/projects';
+import './App.css';
+const base = import.meta.env.BASE_URL;
+const github = 'https://github.com/akash987isuru-hub';
+const linkedin = 'https://www.linkedin.com/in/isuru-akash/';
+const cv = `${base}Isuru_Akash_CV.pdf`;
+const nav = [['home','Home'],['about','About'],['projects','Projects'],['skills','Skills'],['education','Journey'],['contact','Contact']];
+const media = name => `${base}${name}`;
+const coverSources = image => `${media(image.replace('.webp','-640.webp'))} 640w, ${media(image.replace('.webp','-960.webp'))} 960w, ${media(image)} 1448w`;
+const cardImageSizes = '(min-width: 1536px) 467px, (min-width: 1201px) calc((100vw - 136px) / 3), (min-width: 1024px) calc((100vw - 104px) / 3), (min-width: 641px) calc((100vw - 84px) / 2), calc(100vw - 36px)';
+function External({href,children,...props}) { return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>; }
+function Brand(){return <a className="brand" href="#home" aria-label="Isuru Akash home"><span className="monogram">IA<span>.</span></span><span className="brand-name">Isuru Akash</span></a>}
+function Header({ onOpenCommand }) {
+  const [open,setOpen] = useState(false), [active,setActive] = useState('home');
+  useEffect(()=>{
+    const update=()=>{let current='home'; for(const [id] of nav){const el=document.getElementById(id);if(el && el.getBoundingClientRect().top<=140) current=id;} if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-4)current='contact';setActive(current);};
+    update(); window.addEventListener('scroll',update,{passive:true});return()=>window.removeEventListener('scroll',update);
+  },[]);
+  useEffect(()=>{if(!open)return;const close=e=>{if(e.key==='Escape')setOpen(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[open]);
+  return <header className="header"><div className="shell nav-inner"><Brand/><nav className="desktop-nav" aria-label="Main navigation">{nav.map(([id,label])=><a key={id} href={`#${id}`} className={active===id?'active':''} aria-current={active===id?'location':undefined}>{label}</a>)}</nav><div className="nav-actions"><button type="button" className="icon-button quick-button" onClick={onOpenCommand} aria-label="Quick navigation (Control K)" title="Quick navigation (Ctrl K)"><FaMagnifyingGlass/></button><External className="icon-button nav-social" href={github} aria-label="GitHub"><FaGithub/></External><External className="icon-button nav-social" href={linkedin} aria-label="LinkedIn"><FaLinkedinIn/></External><a className="button primary nav-cta" href="#contact">Let's Talk <FaArrowUpRightFromSquare/></a><button className="icon-button mobile-toggle" type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(v=>!v)}>{open?<FaXmark/>:<FaBars/>}</button></div></div>{open&&<nav className="mobile-menu" id="mobile-menu" aria-label="Mobile navigation">{nav.map(([id,label])=><a key={id} href={`#${id}`} onClick={()=>setOpen(false)} className={active===id?'active':''}>{label}</a>)}<a href={cv} download="Isuru_Akash_CV.pdf" onClick={()=>setOpen(false)}>Download CV</a></nav>}</header>;
 }
-
-export default App;
+function Hero({ onOpenCommand }) {
+  const highlights=[projects.find(p=>p.visual==='KMC'),projects.find(p=>p.visual==='PX'),projects.find(p=>p.visual==='GT'),projects.find(p=>p.visual==='SV')];
+  return <section id="home" className="shell hero"><aside className="hero-stats" aria-label="Portfolio highlights"><div><strong>{projects.length}</strong><span>Featured<br/>projects</span></div><div><strong>01</strong><span>Merit<br/>qualification</span></div><div><strong>∞</strong><span>Continuous<br/>learning</span></div></aside><div className="hero-copy"><p className="eyebrow rule">SOFTWARE &amp; AI PORTFOLIO</p><h1>Isuru<br/><span>Akash<span className="ink-dot">.</span></span></h1><h2>Computer Science &amp; AI Undergraduate</h2><p className="hero-description">I build practical, user-focused software and explore how AI can solve real-world problems.</p><div className="flex flex-wrap gap-3"><a className="button primary" href="#projects">View My Work <FaArrowUpRightFromSquare/></a><a className="button outline" href={cv} download="Isuru_Akash_CV.pdf"><FaDownload/> Download CV</a></div><div className="hero-links"><a href={cv} target="_blank" rel="noopener noreferrer">View CV ↗</a><button type="button" onClick={onOpenCommand}>Quick Navigate <kbd>Ctrl K</kbd></button></div></div><div className="hero-visual"><div className="hero-outline" aria-hidden="true"/><div className="hero-orange" aria-hidden="true"/><div className="hero-slashes" aria-hidden="true">///</div>{highlights.map((p,i)=><a className={`showcase showcase-${i}`} href={`#project-${p.id}`} key={p.id} aria-label={`Explore ${p.title}`}><img src={media(p.image)} srcSet={coverSources(p.image)} sizes="(max-width: 640px) 75vw, (max-width: 960px) 36vw, 35vw" alt="" decoding="async"/><div className="showcase-label"><span>{p.title}</span><FaArrowUpRightFromSquare/></div></a>)}<a href="#projects" className="hero-project-link">Selected<br/>Projects <span><FaArrowUpRightFromSquare/></span></a><span className="visual-note">Concept project artwork</span></div></section>;
+}
+function About(){return <section id="about" className="about-band"><div className="shell about-grid"><div className="portrait-wrap"><div className="portrait-back"/><img src={media('images/portrait.webp')} alt="Isuru Akash in a black blazer" width="760" height="950" loading="lazy"/></div><div className="about-copy"><p className="eyebrow rule">01 — ABOUT ME</p><h2>Building useful software.<br/><em>Learning what comes next.</em></h2><p>I'm Isuru Akash, a Computer Science and Artificial Intelligence undergraduate with a Higher Diploma in Software Engineering, completed with a Merit Pass. My work spans web applications, backend systems and mobile development. I'm now building on that foundation through AI and data engineering projects.</p><div className="about-credentials"><div><FaGraduationCap/><span><strong>CS &amp; AI Degree</strong><small>Currently pursuing · ICBT Colombo</small></span></div><div><FaLayerGroup/><span><strong>Higher Diploma</strong><small>Merit Pass · ICBT Kandy</small></span></div></div></div><div className="about-side"><p className="eyebrow rule">AT A GLANCE</p><div className="mini-stack">{['React','Node.js','Java','Python','SQL','Git'].map(t=><span key={t}>{t}</span>)}</div><div className="current-card"><FaCode/><div><strong>Currently</strong><p>Developing AI foundations and practical software projects.</p></div></div><p className="location-line"><FaLocationDot/> Polonnaruwa, Sri Lanka</p></div></div></section>}
+function Heading({number,title,children}){return <div className="section-heading"><span>{number}</span><h2>{title}</h2>{children&&<p>{children}</p>}</div>}
+function Projects(){const [filter,setFilter]=useState('All');const [preview,setPreview]=useState(null);const previewDialog=useRef(null);
+const openPreview=project=>{setPreview(project);previewDialog.current?.showModal();};
+const closePreview=()=>previewDialog.current?.close();
+const filters=['All','Web','Mobile','AI'];const visible=filter==='All'?projects:projects.filter(p=>p.category===filter);useEffect(()=>{const ensureVisible=()=>{if(window.location.hash.startsWith('#project-')){setFilter('All');window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:'start'})));}};window.addEventListener('hashchange',ensureVisible);return()=>window.removeEventListener('hashchange',ensureVisible);},[]);return <section id="projects" className="section-space shell"><Heading number="02 — WORK" title={<>Selected <em>projects.</em></>}>A collection of academic, personal and internship projects, from full-stack applications to AI data pipelines.</Heading><div className="project-toolbar"><div className="filters" aria-label="Filter projects">{filters.map(f=><button type="button" key={f} onClick={()=>setFilter(f)} aria-pressed={filter===f} className={filter===f?'selected':''}>{f}</button>)}</div><External href={github} className="text-link">More on GitHub <FaArrowUpRightFromSquare/></External></div><div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map(p=><article id={`project-${p.id}`} className="project-card" key={p.id}><div className="project-image"><button className="project-cover-button" type="button" onClick={()=>openPreview(p)} aria-label={`View full-size ${p.title} project mockup`}><img src={media(p.image)} srcSet={coverSources(p.image)} sizes={cardImageSizes} width={1448} height={1086} alt={`${p.title} ${p.imageLabel.toLowerCase()}`} loading="lazy" decoding="async"/></button><span className="image-label">{p.imageLabel}</span><External href={p.github} className="project-arrow" aria-label={`Open ${p.title} repository`}><FaArrowUpRightFromSquare/></External></div><div className="project-body"><div className="project-meta"><span>{p.category} / {p.type}</span><span>{p.status}</span></div><h3>{p.title}</h3><p className="project-subtitle">{p.subtitle}</p><p>{p.description}</p><div className="tags">{p.technologies.map(t=><span key={t}>{t}</span>)}</div><External href={p.github} className="text-link"><FaGithub/> Source code <FaArrowRight/></External></div></article>)}</div><dialog ref={previewDialog} className="project-preview" aria-labelledby="project-preview-title" onClose={()=>setPreview(null)} onClick={event=>{if(event.target===event.currentTarget)closePreview();}}><div className="project-preview-content"><div className="project-preview-header"><div><h3 id="project-preview-title">{preview?.title ?? 'Project preview'}</h3><p>Concept artwork · Full-resolution preview</p></div><button type="button" className="project-preview-close" aria-label="Close project preview" onClick={closePreview} autoFocus><FaXmark/></button></div>{preview&&<img src={media(preview.image)} width={1448} height={1086} alt={`${preview.title} project mockup`} />}</div></dialog></section>}
+function Capabilities(){return <section id="services" className="shell section-space compact-section"><Heading number="04 — CAPABILITIES" title={<>What I can <em>build.</em></>}>Areas of development I apply through projects and continue to improve.</Heading><div className="grid grid-cols-1 gap-4 md:grid-cols-3">{[['01','Full-stack applications','Responsive interfaces, REST APIs and database-driven workflows.'],['02','Mobile applications','Android applications with practical user flows and Firebase integration.'],['03','AI & data engineering','Exploring Python, document pipelines, embeddings and semantic search.']].map(([n,t,d])=><article className="capability" key={n}><span>{n} /</span><FaCode/><h3>{t}</h3><p>{d}</p></article>)}</div></section>}
+function Journey(){return <section id="education" className="journey-band"><div className="shell section-space"><Heading number="04 — JOURNEY" title={<>Learning, building, <em>progressing.</em></>}>Academic milestones and practical engineering training.</Heading><div className="journey-grid"><div><h3 className="column-title"><FaGraduationCap/> Education</h3><article className="journey-card"><span className="journey-status">Currently pursuing</span><h4>Degree in Computer Science &amp; Artificial Intelligence</h4><p>ICBT Campus · Colombo</p><small>2026 – Present</small><p>Developing foundations in computing, analytical tools and artificial intelligence.</p></article><article className="journey-card"><span className="journey-status">Completed · Merit Pass</span><h4>Higher Diploma in Computing and Software Engineering</h4><p>ICBT Campus · Kandy</p><small>Feb 2025 – Nov 2026</small><p>Software development, web and mobile applications, database systems and programming.</p></article></div><div><h3 className="column-title"><FaBriefcase/> Experience &amp; training</h3><article className="journey-card"><span className="journey-status">Under training</span><h4>Forward Deployed Engineering Internship</h4><p>Datheon · Self-paced project engineering</p><small>Nov 2026 – Present</small><p>Building a document ingestion and vector ETL pipeline using Python, semantic chunking, metadata and similarity search.</p><External href={projects.find(p=>p.id===5).github} className="text-link">View training repository <FaArrowUpRightFromSquare/></External></article><div className="journey-note"><FaCode/><p>Continuously extending my software engineering foundation into AI through practical projects.</p></div></div></div></div></section>}
+function Footer(){return <footer className="footer"><div className="shell"><div className="footer-banner"><div><p>OPEN TO OPPORTUNITIES</p><h2>Let's build something <em>together.</em></h2></div><a href="#contact" className="button primary">Get in touch <FaArrowRight/></a></div><div className="footer-bottom"><Brand/><span>© {new Date().getFullYear()} Isuru Akash</span><div className="flex items-center gap-3"><External href={github} aria-label="GitHub"><FaGithub/></External><External href={linkedin} aria-label="LinkedIn"><FaLinkedinIn/></External><a href="mailto:isuru.a.mallawa@gmail.com" aria-label="Email"><FaEnvelope/></a><a href="#home" className="back-top">Back to top ↑</a></div></div></div></footer>}
+export default function App(){const [commandOpen,setCommandOpen]=useState(false);const closeCommand=useCallback(()=>setCommandOpen(false),[]);useEffect(()=>{const shortcut=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setCommandOpen(v=>!v);}};document.addEventListener('keydown',shortcut);return()=>document.removeEventListener('keydown',shortcut);},[]);return <><a className="skip-link" href="#main">Skip to content</a><Intro/><ScrollProgress/><Header onOpenCommand={()=>setCommandOpen(true)}/><main id="main"><Hero onOpenCommand={()=>setCommandOpen(true)}/><About/><Projects/><Skills/><Journey/><Contact/></main><Footer/><CommandPalette open={commandOpen} onClose={closeCommand}/></>}

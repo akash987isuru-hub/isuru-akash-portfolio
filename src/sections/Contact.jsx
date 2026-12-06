@@ -36,17 +36,20 @@ function Contact() {
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    if (!serviceId || !templateId || !publicKey) {
-      console.error("EmailJS environment variables are missing.");
-      setStatus("error");
-      return;
-    }
-
     const formData = new FormData(form.current);
     const senderName = String(formData.get("user_name") || "").trim();
     const senderEmail = String(formData.get("user_email") || "").trim();
     const subject = String(formData.get("subject") || "").trim();
     const message = String(formData.get("message") || "").trim();
+
+    if (!senderName || !senderEmail || !subject || !message) { setStatus("invalid"); return; }
+
+    if (!serviceId || !templateId || !publicKey || [serviceId, templateId, publicKey].some(value => value.startsWith("your_"))) {
+      const body = `Name: ${senderName}\nEmail: ${senderEmail}\n\n${message}`;
+      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setStatus("draft");
+      return;
+    }
 
     setStatus("sending");
 
@@ -84,8 +87,8 @@ function Contact() {
     <section className="contact-section" id="contact">
       <div className="contact-container">
         <div className="section-heading contact-heading reveal">
-          <span>06 — Contact</span>
-          <h2>Have an idea? Let’s make it real.</h2>
+          <span>05 — Contact</span>
+          <h2>Have an idea? Let’s <em>make it real.</em></h2>
           <p>
             I’m open to internship opportunities, collaborations and software
             projects where I can learn, contribute and build useful products.
@@ -155,11 +158,11 @@ function Contact() {
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="name">Your Name</label>
-                    <input type="text" id="name" name="user_name" placeholder="Your name" required />
+                    <input type="text" autoComplete="name" id="name" name="user_name" placeholder="Your name" required />
                   </div>
                   <div className="form-group">
                     <label htmlFor="email">Your Email</label>
-                    <input type="email" id="email" name="user_email" placeholder="you@example.com" required />
+                    <input type="email" autoComplete="email" id="email" name="user_email" placeholder="you@example.com" required />
                   </div>
                 </div>
 
@@ -173,6 +176,8 @@ function Contact() {
                   <textarea id="message" name="message" rows="6" placeholder="Tell me about the idea..." required />
                 </div>
 
+                {status === "invalid" && <div className="form-error" role="alert">Please complete all fields with a valid message.</div>}
+                {status === "draft" && <div className="form-notice" role="status">Your email draft is ready to open in your email app. Please send it there, or copy the address to email me directly.</div>}
                 {status === "error" && (
                   <div className="form-error" role="alert">
                     Message could not be sent. Please try again or email me directly at {EMAIL}.

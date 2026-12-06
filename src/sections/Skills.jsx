@@ -10,8 +10,10 @@ import {
   FaJs,
   FaNodeJs,
   FaReact,
+  FaPython,
+  FaPhp,
 } from "react-icons/fa";
-import { SiDotnet, SiExpress, SiMysql } from "react-icons/si";
+import { SiDotnet, SiExpress, SiMysql, SiTailwindcss, SiFirebase, SiSqlite, SiJupyter } from "react-icons/si";
 import { VscVscode } from "react-icons/vsc";
 import "./Skills.css";
 
@@ -24,6 +26,7 @@ const groups = [
       { name: "CSS3", icon: <FaCss3Alt /> },
       { name: "JavaScript", icon: <FaJs /> },
       { name: "React", icon: <FaReact /> },
+      { name: "Tailwind CSS", icon: <SiTailwindcss /> },
     ],
   },
   {
@@ -34,6 +37,7 @@ const groups = [
       { name: "Express", icon: <SiExpress /> },
       { name: "C# / .NET", icon: <SiDotnet /> },
       { name: "Java", icon: <FaJava /> },
+      { name: "PHP", icon: <FaPhp /> },
     ],
   },
   {
@@ -42,6 +46,8 @@ const groups = [
     skills: [
       { name: "MySQL", icon: <SiMysql /> },
       { name: "SQL Server", icon: <FaDatabase /> },
+      { name: "SQLite", icon: <SiSqlite /> },
+      { name: "Firebase", icon: <SiFirebase /> },
     ],
   },
   {
@@ -55,6 +61,7 @@ const groups = [
       { name: "Figma", icon: <FaFigma /> },
     ],
   },
+  { title: "AI & Data — Learning", note: "Current degree and practical AI engineering foundations.", skills: [{ name: "Python", icon: <FaPython /> }, { name: "Jupyter", icon: <SiJupyter /> }, { name: "Vector ETL", icon: <FaDatabase /> }, { name: "Semantic Search", icon: <FaCode /> }] },
 ];
 
 function Skills() {
@@ -62,11 +69,11 @@ function Skills() {
     <section className="skills-section" id="skills">
       <div className="skills-container">
         <div className="section-heading skills-heading reveal">
-          <span>02 — Stack</span>
-          <h2>Tools I use to turn ideas into systems.</h2>
+          <span>03 — Stack</span>
+          <h2>Tools I use to turn ideas into <em>systems.</em></h2>
           <p>
             A focused stack across interfaces, backend development, databases and
-            day-to-day engineering workflow.
+            day-to-day engineering workflow, with a growing focus on AI.
           </p>
         </div>
 
@@ -90,12 +97,6 @@ function Skills() {
           ))}
         </div>
 
-        <div className="stack-marquee reveal" aria-label="Technology list">
-          <div>
-            <span>REACT</span><i>•</i><span>NODE.JS</span><i>•</i><span>EXPRESS</span><i>•</i><span>C#</span><i>•</i><span>JAVA</span><i>•</i><span>MYSQL</span><i>•</i><span>SQL SERVER</span><i>•</i><span>GIT</span><i>•</i>
-            <span>REACT</span><i>•</i><span>NODE.JS</span><i>•</i><span>EXPRESS</span><i>•</i><span>C#</span><i>•</i><span>JAVA</span><i>•</i><span>MYSQL</span><i>•</i><span>SQL SERVER</span><i>•</i><span>GIT</span><i>•</i>
-          </div>
-        </div>
       </div>
     </section>
   );

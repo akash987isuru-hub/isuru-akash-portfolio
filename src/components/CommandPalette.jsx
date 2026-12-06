@@ -20,19 +20,20 @@ const actions = [
   { label: "About Isuru", hint: "02", icon: <FaUser />, href: "#about" },
   { label: "Explore Tech Stack", hint: "03", icon: <FaCode />, href: "#skills" },
   { label: "View Projects", hint: "04", icon: <FaBriefcase />, href: "#projects" },
+  { label: "Contact Isuru", hint: "06", icon: <FaEnvelope />, href: "#contact" },
   { label: "Education Journey", hint: "05", icon: <FaGraduationCap />, href: "#education" },
   {
     label: "View CV",
     hint: "↗",
     icon: <FaFilePdf />,
-    href: "/Isuru_Akash_CV.pdf",
+    href: `${import.meta.env.BASE_URL}Isuru_Akash_CV.pdf`,
     external: true,
   },
   {
     label: "Download CV",
     hint: "↓",
     icon: <FaDownload />,
-    href: "/Isuru_Akash_CV.pdf",
+    href: `${import.meta.env.BASE_URL}Isuru_Akash_CV.pdf`,
     download: "Isuru_Akash_CV.pdf",
   },
   {
